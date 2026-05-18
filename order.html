@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>POS | Citrus Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=DM+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --lemon:   #F5E642;
+      --lemon-d: #C9BC00;
+      --lime:    #7DC63B;
+      --lime-d:  #3E7A12;
+      --orange:  #F47B20;
+      --orange-d:#B85500;
+      --cream:   #FFFDE8;
+      --dark:    #1C1A05;
+      --muted:   #706840;
+      --white:   #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 5vw; height: 68px;
+      background: var(--dark);
+      border-bottom: 3px solid var(--lemon);
+    }
+    .nav-logo {
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.9rem; color: var(--lemon); text-decoration: none;
+      letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo img { height: 42px; width: auto; }
+    .nav-links { display: flex; gap: 0; list-style: none; align-items: center; height: 100%; }
+    .nav-links li { height: 100%; display: flex; align-items: center; }
+    .nav-links a {
+      text-decoration: none; color: rgba(255,255,255,0.75); font-size: 0.78rem;
+      font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0 20px; height: 100%; display: flex; align-items: center;
+      border-bottom: 3px solid transparent; margin-bottom: -3px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-links a:hover { color: var(--lemon); border-color: var(--lemon); }
+    .nav-links a.active { color: var(--lemon); border-color: var(--lemon); }
+    .nav-cta {
+      background: var(--orange) !important; color: var(--white) !important;
+      border-radius: 50px; padding: 0 22px !important; height: 38px !important;
+      margin-left: 16px; border-bottom: none !important; margin-bottom: 0 !important;
+      font-weight: 700 !important; transition: background 0.2s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--orange-d) !important; transform: translateY(-1px); border-color: transparent !important; }
+    .nav-cta.active { background: var(--orange-d) !important; color: var(--lemon) !important; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 100px 8vw 50px;
+      background: var(--dark); text-align: center;
+      position: relative; overflow: hidden;
+      border-bottom: 3px solid var(--orange);
+    }
+    .page-header::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 80% at 50% 60%, rgba(244,123,32,0.12) 0%, transparent 65%);
+    }
+    .page-header .eyebrow {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 12px; display: block; position: relative;
+    }
+    .page-header h1 {
+      font-family: 'Abril Fatface', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      color: var(--white); position: relative;
+    }
+    .page-header h1 em {
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--lemon);
+    }
+
+    /* ── POS LAYOUT ── */
+    .pos-section { padding: 48px 5vw 80px; }
+    .pos-container {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      max-width: 1280px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    /* ── PANEL ── */
+    .panel {
+      background: var(--white);
+      border-radius: 20px;
+      border: 2px solid rgba(28,26,5,0.07);
+      box-shadow: 0 8px 32px rgba(28,26,5,0.08);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 22px 28px;
+      border-bottom: 2px solid rgba(28,26,5,0.07);
+      display: flex; align-items: center; gap: 14px;
+      background: var(--dark);
+    }
+    .panel-header h2 {
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.5rem;
+      color: var(--lemon);
+    }
+    .panel-header .header-badge {
+      margin-left: auto;
+      background: rgba(245,230,66,0.15);
+      color: var(--lemon);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 1px solid rgba(245,230,66,0.3);
+    }
+    .panel-body { padding: 24px 28px; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--cream);
+      border: 2px solid rgba(28,26,5,0.1);
+      border-radius: 12px;
+      padding: 0 16px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--orange); }
+    .search-bar svg { flex-shrink: 0; opacity: 0.4; }
+    .search-bar input {
+      flex: 1; border: none; background: transparent;
+      padding: 11px 0; font-size: 0.88rem; font-family: 'DM Sans', sans-serif;
+      color: var(--dark); outline: none;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+
+    /* ── CATEGORY FILTER ── */
+    .cat-filter {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .cat-btn {
+      background: var(--cream);
+      border: 1.5px solid rgba(28,26,5,0.12);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .cat-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .cat-btn.active { background: var(--dark); border-color: var(--dark); color: var(--lemon); }
+
+    /* ── MENU GRID ── */
+    .menu-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .menu-items-grid::-webkit-scrollbar { width: 6px; }
+    .menu-items-grid::-webkit-scrollbar-track { background: transparent; }
+    .menu-items-grid::-webkit-scrollbar-thumb { background: rgba(28,26,5,0.15); border-radius: 3px; }
+
+    /* ── MENU ITEM CARD (matches video layout: image top, info below) ── */
+    .menu-item-card {
+      border-radius: 16px;
+      border: 2.5px solid rgba(28,26,5,0.07);
+      cursor: pointer;
+      transition: all 0.22s;
+      background: var(--cream);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-item-card:hover {
+      border-color: var(--orange);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(244,123,32,0.15);
+    }
+    .menu-item-card.selected {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(244,123,32,0.2);
+    }
+
+    /* Image area */
+    .item-img-wrap {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: #f0ead0;
+      position: relative;
+    }
+    .item-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+      display: block;
+    }
+    .menu-item-card:hover .item-img-wrap img { transform: scale(1.06); }
+
+    /* Image placeholder (when no image provided) */
+    .item-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #ffe8c0, #ffd080);
+    }
+
+    /* Selected badge */
+    .selected-badge {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--orange); color: white;
+      width: 26px; height: 26px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(244,123,32,0.4);
+    }
+    .menu-item-card.selected .selected-badge { display: flex; }
+
+    /* Card info section */
+    .item-info-section {
+      padding: 12px 14px 14px;
+      display: flex; flex-direction: column; gap: 6px; flex: 1;
+    }
+    .item-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--dark);
+      line-height: 1.3;
+    }
+    .item-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    /* Qty input directly on card */
+    .item-qty-row {
+      display: flex; align-items: center; gap: 7px; margin-top: 2px;
+    }
+    .item-qty-input {
+      width: 60px;
+      border: 1.5px solid rgba(28,26,5,0.15);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      text-align: center;
+      background: white;
+      color: var(--dark);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .item-qty-input:focus { border-color: var(--orange); }
+    .item-add-btn {
+      flex: 1;
+      background: var(--dark);
+      color: var(--lemon);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.18s;
+      white-space: nowrap;
+    }
+    .item-add-btn:hover { background: var(--orange); color: white; transform: translateY(-1px); }
+    .item-add-btn:active { transform: translateY(0); }
+
+    /* ── ORDER (RIGHT) PANEL ── */
+    .order-item-count {
+      margin-left: auto;
+      background: rgba(245,230,66,0.15);
+      color: var(--lemon);
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 12px; border-radius: 50px;
+      border: 1px solid rgba(245,230,66,0.3);
+    }
+
+    .order-empty {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .order-empty .empty-icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    /* Order list */
+    .order-list { margin-bottom: 16px; }
+    .order-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(28,26,5,0.06);
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Thumbnail in order row */
+    .order-row-thumb {
+      width: 46px; height: 46px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--cream);
+      border: 1.5px solid rgba(28,26,5,0.08);
+    }
+    .order-row-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .order-row-thumb .thumb-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .order-row-info { flex: 1; min-width: 0; }
+    .order-row-name { font-weight: 600; font-size: 0.88rem; color: var(--dark); }
+    .order-row-sub  { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .order-row-qty  {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--lime-d);
+      background: rgba(125,198,59,0.12);
+      padding: 3px 10px;
+      border-radius: 50px;
+      white-space: nowrap;
+    }
+    .order-row-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+    .order-row-remove {
+      background: none;
+      border: 1.5px solid rgba(244,123,32,0.3);
+      color: var(--orange);
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.7rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .order-row-remove:hover { background: var(--orange); color: white; border-color: var(--orange); }
+
+    /* ── TOTALS ── */
+    .totals-box {
+      background: var(--cream);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(28,26,5,0.08);
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .total-line.grand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--dark);
+      border-top: 2px solid rgba(28,26,5,0.1);
+      padding-top: 10px;
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+    .total-line.grand span:last-child {
+      color: var(--orange);
+      font-family: 'Abril Fatface', serif;
+      font-size: 1.4rem;
+    }
+
+    /* ── CHECKOUT ── */
+    .checkout-label {
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--muted); margin-bottom: 8px; display: block;
+    }
+    .cash-input-row { display: flex; gap: 10px; align-items: center; }
+    .cash-input {
+      flex: 1; padding: 12px 16px;
+      border: 2px solid rgba(28,26,5,0.1);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+      outline: none;
+      color: var(--dark);
+    }
+    .cash-input:focus { border-color: var(--lime); }
+    .btn-pay {
+      background: var(--lime);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      white-space: nowrap;
+      font-family: 'Abril Fatface', serif;
+      letter-spacing: 0.02em;
+    }
+    .btn-pay:hover { background: var(--lime-d); transform: translateY(-2px); }
+
+    /* ── RECEIPT ── */
+    .receipt-box {
+      display: none;
+      background: #FFFDE8;
+      border: 2px dashed var(--lime);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin-top: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+    .receipt-box .r-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .receipt-box h3 {
+      font-family: 'Abril Fatface', serif;
+      color: var(--lime-d);
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+    .receipt-box .r-details {
+      font-size: 0.9rem; color: var(--dark);
+      line-height: 1.9; margin-bottom: 18px;
+    }
+    .btn-new-order {
+      background: var(--dark); color: var(--lemon);
+      border: none; border-radius: 50px;
+      padding: 10px 24px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-new-order:hover { background: var(--orange); color: white; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.5);
+      padding: 50px 8vw 30px;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand .f-logo {
+      font-family: 'Abril Fatface', serif;
+      font-size: 2rem; color: var(--lemon);
+      text-decoration: none; display: block; margin-bottom: 12px;
+    }
+    .footer-brand p { font-size: 0.88rem; line-height: 1.7; max-width: 260px; }
+    .footer-col h4 {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 16px;
+    }
+    .footer-col a {
+      display: block; color: rgba(255,255,255,0.4);
+      text-decoration: none; font-size: 0.88rem;
+      margin-bottom: 9px; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--lemon); }
+    .footer-col p { font-size: 0.88rem; line-height: 1.8; }
+    .footer-bottom { padding-top: 28px; font-size: 0.82rem; text-align: center; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 960px) {
+      .pos-container { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 30px; }
+    }
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .menu-items-grid { grid-template-columns: repeat(2, 1fr); }
+      .panel-body { padding: 18px 18px; }
+      .footer-top { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 400px) {
+      .menu-items-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="https://images.vexels.com/media/users/3/238156/isolated/lists/abbb12b5be158e3ab8538c1c4a030286-retro-cartoon-scared-lemon-stroke-character.png"
+         alt="Citrus Logo" onerror="this.style.display='none'">
+    Citrus.
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">Our Story</a></li>
+    <li><a href="book.html">Book Table</a></li>
+    <li><a href="order.html" class="nav-cta active">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <span class="eyebrow">Point of Sale System</span>
+  <h1>Order <em>Your Citrus</em> Favorites</h1>
+</div>
+
+<!-- POS SECTION -->
+<section class="pos-section">
+  <div class="pos-container">
+
+    <!-- LEFT: MENU PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Menu</h2>
+        <span class="header-badge" id="menuCount">12 items</span>
+      </div>
+      <div class="panel-body">
+
+        <!-- Search -->
+        <div class="search-bar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search menu items…" oninput="filterItems()">
+        </div>
+
+        <!-- Category filter -->
+        <div class="cat-filter">
+          <button class="cat-btn active" onclick="filterCat('all', this)">All</button>
+          <button class="cat-btn" onclick="filterCat('drinks', this)">Drinks</button>
+          <button class="cat-btn" onclick="filterCat('mains', this)">Mains</button>
+          <button class="cat-btn" onclick="filterCat('starters', this)">Starters</button>
+          <button class="cat-btn" onclick="filterCat('desserts', this)">Desserts</button>
+        </div>
+
+        <!-- Menu grid — cards with images -->
+        <div class="menu-items-grid" id="menuGrid"></div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: ORDER PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Ordered Items</h2>
+        <span class="order-item-count" id="itemCount">0 items</span>
+      </div>
+      <div class="panel-body">
+
+        <div id="orderEmpty" class="order-empty">
+          <span class="empty-icon">🍋</span>
+          Your order is empty.<br>Pick something from the menu!
+        </div>
+
+        <div class="order-list" id="orderList"></div>
+
+        <div class="totals-box" id="totalsBox" style="display:none;">
+          <div class="total-line"><span>Subtotal</span><span id="subtotalDisplay">₱0</span></div>
+          <div class="total-line"><span>Tax (0%)</span><span>₱0.00</span></div>
+          <div class="total-line grand"><span>Total</span><span id="totalDisplay">₱0</span></div>
+        </div>
+
+        <div id="checkoutBox" style="display:none;">
+          <span class="checkout-label">Cash Tendered</span>
+          <div class="cash-input-row">
+            <input type="number" class="cash-input" id="cashInput" placeholder="Enter amount (e.g. 500)">
+            <button class="btn-pay" onclick="processPayment()">Pay!</button>
+          </div>
+        </div>
+
+        <div class="receipt-box" id="receiptBox">
+          <h3>Order Complete!</h3>
+          <p class="r-details" id="receiptDetails"></p>
+          <button class="btn-new-order" onclick="resetOrder()">Start New Order</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="f-logo">Citrus.</a>
+      <p>Where every sip is squeezed with purpose. Real fruit, real care, no shortcuts.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a>
+      <a href="order.html">Menu</a>
+      <a href="about.html">Our Story</a>
+      <a href="book.html">Book Table</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>Imus, Cavite</p>
+      <p>+63 912 345 6789</p>
+      <p>citrus@email.com</p>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <p>Open Daily</p>
+      <p>10:00 AM – 10:00 PM</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="yr"></span> Citrus Restaurant — All Rights Reserved</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ══════════════════════════════════════════
+     MENU DATA
+     ── To add a real image, replace the `img`
+        value with a file path or URL, e.g.:
+        img: "images/lemonade.jpg"
+        img: "https://your-cdn.com/photo.jpg"
+     ── Leave `img` as "" to show the emoji.
+  ═══════════════════════════════════════════*/
+  const menu = [
+    // DRINKS
+    { name: "Citrus Classic Lemonade",       price: 55,  img: "https://www.hola.com/us/horizon/landscape/e81092cfbc95-fresh-made-lemonade.jpg?im=Resize=(960),type=downsize", cat: "drinks" },
+    { name: "Kiwi Lime Slush",               price: 65,  img: "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/41A73723-5B2F-4B29-A039-473DE475C496/Derivates/F64F1769-A865-47CE-8A45-0FDBB82D1822.jpg", cat: "drinks" },
+    { name: "Yuzu Honey Tea",                price: 70,  img: "https://images.slurrp.com/prodrich_article/to4tm7qtdl.webp?impolicy=slurrp-20210601&width=880&height=500", cat: "drinks" },
+    { name: "Calamansi with Honey Juice",    price: 75,  img: "https://oem-fgc.com/wp-content/uploads/2026/02/calamansi-honey-tea.jpg", cat: "drinks" },
+    { name: "Bundaberg Lemon Lime & Bitters",price: 120, img: "https://berdeeats.com/cdn/shop/files/VeganBundabergLemonLime_BitterCraftBrewedSodaSoftDrinks-FastDeliveryMetroManilaAlabangMakatiSanPedroLaguna_BerdeEats-Vegan-Grocery-Store_3.jpg?v=1725011181", cat: "drinks" },
+    // MAINS
+    { name: "Orange Chicken Bowl",           price: 210, img: "https://themayakitchen.com/wp-content/uploads/2018/07/orange-chicken-1024x683.jpg", cat: "mains" },
+    { name: "Citrus Roast Chicken",          price: 285, img: "https://static01.nyt.com/images/2025/11/20/multimedia/AS-Two-Roast-Chickens-With-Citrus-and-Sage-gqwk-copy/AS-Two-Roast-Chickens-With-Citrus-and-Sage-gqwk-copy-superJumbo-v2.jpg?format=pjpg&quality=75&auto=webp&disable=upscale", cat: "mains" },
+    { name: "Lemon Saffron Fillet",          price: 320, img: "https://www.unicornsinthekitchen.com/wp-content/uploads/2025/03/Pan-seared-COD-with-Saffron-Sauce-1-1200x1800.jpg", cat: "mains" },
+    { name: "Honey Garlic Salmon",           price: 360, img: "https://www.eatingbirdfood.com/wp-content/uploads/2022/04/honey-lemon-garlic-salmon-hero-633x950.jpg", cat: "mains" },
+    { name: "Lemon Scallop Pasta",           price: 340, img: "https://www.sipandfeast.com/wp-content/uploads/2024/12/lemon-garlic-scallop-pasta-recipe-4.jpg", cat: "mains" },
+    // STARTERS
+    { name: "Tuna Kilawin",                 price: 220, img: "https://media-cdn.tripadvisor.com/media/photo-s/11/7b/c3/4b/tuna-kinilaw.jpg", cat: "starters" },
+    { name: "Lemon Herb Grilled Shrimp",    price: 240, img: "https://lifemadesweeter.com/wp-content/uploads/Shrimp-Skewrers-Recipe-Photo-Picture-1-4.jpg", cat: "starters" },
+    // DESSERTS
+    { name: "Lemon Squares",                price: 95,  img: "https://www.twopeasandtheirpod.com/wp-content/uploads/2021/04/Lemon-Bars-37-1-650x975.jpg", cat: "desserts" },
+  ];
+
+  let cart = [];
+  let currentCat = 'all';
+  let searchQuery = '';
+
+  /* ── Build all cards ── */
+  function buildMenuCards() {
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = '';
+
+    const filtered = menu.filter(item => {
+      const matchCat = currentCat === 'all' || item.cat === currentCat;
+      const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchCat && matchSearch;
+    });
+
+    document.getElementById('menuCount').textContent = filtered.length + ' items';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px 0;color:var(--muted);font-size:0.9rem;">No items found.</div>`;
+      return;
+    }
+
+    filtered.forEach(item => {
+      const origIdx = menu.indexOf(item);
+      const card = document.createElement('div');
+      card.className = 'menu-item-card';
+      card.id = 'card-' + origIdx;
+
+      /* Image */
+      const imgContent = `<img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0'">`;
+
+      card.innerHTML = `
+        <div class="item-img-wrap">
+          ${imgContent}
+          <div class="selected-badge">✓</div>
+        </div>
+        <div class="item-info-section">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">₱${item.price}</div>
+          <div class="item-qty-row">
+            <input type="number" class="item-qty-input" value="1" min="1" max="99" id="qty-${origIdx}" onclick="event.stopPropagation()">
+            <button class="item-add-btn" onclick="addToCartDirect(${origIdx}, event)">Add to order</button>
+          </div>
+        </div>
+      `;
+
+      card.onclick = () => toggleSelect(origIdx);
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleSelect(idx) {
+    document.querySelectorAll('.menu-item-card').forEach(c => c.classList.remove('selected'));
+    const card = document.getElementById('card-' + idx);
+    if (card) card.classList.add('selected');
+  }
+
+  function addToCartDirect(idx, event) {
+    event.stopPropagation();
+    const qtyInput = document.getElementById('qty-' + idx);
+    const qty = Math.max(1, parseInt(qtyInput?.value) || 1);
+    const item = menu[idx];
+    const existing = cart.find(c => c.name === item.name);
+    if (existing) { existing.qty += qty; }
+    else { cart.push({ ...item, qty }); }
+    if (qtyInput) qtyInput.value = 1;
+
+    // Flash feedback
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Added!';
+    btn.style.background = 'var(--lime)';
+    btn.style.color = 'white';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.style.color = ''; }, 1200);
+
+    renderCart();
+  }
+
+  /* ── Category filter ── */
+  function filterCat(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildMenuCards();
+  }
+
+  /* ── Search filter ── */
+  function filterItems() {
+    searchQuery = document.getElementById('searchInput').value;
+    buildMenuCards();
+  }
+
+  /* ── Render cart ── */
+  function renderCart() {
+    const list    = document.getElementById('orderList');
+    const empty   = document.getElementById('orderEmpty');
+    const totals  = document.getElementById('totalsBox');
+    const checkout= document.getElementById('checkoutBox');
+    const count   = document.getElementById('itemCount');
+
+    list.innerHTML = '';
+    const total      = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+    count.textContent = totalItems + (totalItems === 1 ? ' item' : ' items');
+
+    if (cart.length === 0) {
+      empty.style.display = 'block';
+      totals.style.display = 'none';
+      checkout.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    totals.style.display = 'block';
+    checkout.style.display = 'block';
+
+    cart.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'order-row';
+
+      /* Thumbnail */
+      const thumbContent = `<img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0'">`;
+
+      row.innerHTML = `
+        <div class="order-row-thumb">${thumbContent}</div>
+        <div class="order-row-info">
+          <div class="order-row-name">${item.name}</div>
+          <div class="order-row-sub">₱${item.price} each</div>
+        </div>
+        <span class="order-row-qty">Qty: ${item.qty}</span>
+        <span class="order-row-price">₱${item.price * item.qty}</span>
+        <button class="order-row-remove" onclick="removeFromCart(${i})" title="Remove">✕</button>
+      `;
+      list.appendChild(row);
+    });
+
+    document.getElementById('subtotalDisplay').textContent = '₱' + total;
+    document.getElementById('totalDisplay').textContent    = '₱' + total;
+  }
+
+  function removeFromCart(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function processPayment() {
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const cash  = parseFloat(document.getElementById('cashInput').value);
+    if (cart.length === 0) return alert('Your cart is empty.');
+    if (isNaN(cash) || cash < total) return alert('Cash entered is less than the total. Please enter a valid amount.');
+    const change = (cash - total).toFixed(2);
+    document.getElementById('receiptDetails').innerHTML =
+      `Total: ₱${total}<br>Cash Paid: ₱${cash}<br><strong style="color:var(--lime-d)">Change: ₱${change}</strong>`;
+    document.getElementById('receiptBox').style.display   = 'block';
+    document.getElementById('checkoutBox').style.display  = 'none';
+    document.getElementById('totalsBox').style.display    = 'none';
+    document.getElementById('orderList').innerHTML        = '';
+    document.getElementById('orderEmpty').style.display   = 'none';
+    cart = [];
+    document.getElementById('cashInput').value = '';
+    document.getElementById('itemCount').textContent = '0 items';
+  }
+
+  function resetOrder() {
+    document.getElementById('receiptBox').style.display  = 'none';
+    document.getElementById('orderEmpty').style.display  = 'block';
+    document.getElementById('itemCount').textContent     = '0 items';
+  }
+
+  /* Init */
+  buildMenuCards();
+</script>
+</body>
+</html>
